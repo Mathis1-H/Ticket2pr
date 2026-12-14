@@ -38,6 +38,13 @@ Proposer des valeurs détectées, faire valider, puis écrire `.ticket2pr/config
 - `ENV_BRANCH_MAP` (pour `/ticket2pr:where-ticket`).
 Le fichier ne contient aucun secret : le dev choisit de le commiter (partagé avec l'équipe) ou de l'ignorer.
 
+### 4 bis. Setup IA installé avec Ticket2PR
+`install.sh` (repo du plugin) installe le setup complet ; ici on vérifie et on complète, accord par élément :
+- Plugins actifs (`claude plugin list --json`) : `caveman@caveman`, `ponytail@ponytail`, `context7@anthropic-plugin-directory` (obligatoires, Ticket2PR ne se charge pas sans eux) ; `claude-mem@thedotmack`, `playwright@anthropic-plugin-directory`, `github@anthropic-plugin-directory`, `floorplan@floorplan` (optionnels). Absent : proposer `claude plugin install <id>` (catalogue manquant : `bash install.sh`).
+- **context7 en double** : si le plugin context7 est actif et qu'un serveur MCP `context7` ajouté à la main existe aussi (`claude mcp list`), proposer `claude mcp remove context7 -s user` pour ne le charger qu'une fois.
+- OpenSpec (`command -v openspec`) : absent, proposer `npm i -g @fission-ai/openspec@2.2.0`. bun (pour claude-mem) : absent, l'indiquer.
+- Préférences partagées : si `~/.claude/CLAUDE.md` n'importe pas `~/.config/ticket2pr/CLAUDE.ticket2pr.md`, proposer de les ajouter (copie de `${CLAUDE_PLUGIN_ROOT}/standards/claude-global.md` + une ligne d'import, rien d'écrasé).
+
 ### 5. Interdictions de sécurité (une fois par machine)
 Un plugin ne peut pas embarquer d'interdictions : elles vont dans `~/.claude/settings.json`. Lire le fichier, montrer exactement les règles manquantes parmi :
 ```

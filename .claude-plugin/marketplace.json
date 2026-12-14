@@ -1,7 +1,14 @@
 {
   "name": "ticket2pr",
   "description": "Catalogue du plugin Ticket2PR",
-  "owner": { "name": "Mathis1-H" },
+  "owner": {
+    "name": "Mathis1-H"
+  },
+  "allowCrossMarketplaceDependenciesOn": [
+    "caveman",
+    "ponytail",
+    "anthropic-plugin-directory"
+  ],
   "plugins": [
     {
       "name": "ticket2pr",
