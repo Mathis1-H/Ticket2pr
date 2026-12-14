@@ -1,10 +1,9 @@
-#!/usr/bin/env bash
+# shellcheck shell=bash
 # Shared helpers for the Ticket2PR plugin scripts (bin/*, hooks/*). Source it, do not run it.
 #   t2p_root          git root of the current repo (fails outside a git repo)
 #   t2p_load_config   global config, then repo config, then auto-detected defaults
 #   t2p_state_dir     per-repo workflow state, outside the repo (created on demand)
 
-T2P_PLUGIN_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 T2P_GLOBAL_CONFIG="${TICKET2PR_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/ticket2pr/config.env}"
 T2P_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}/ticket2pr"
 T2P_VARS="TICKET_API_URL TICKET_API_KEY_PREFIX TICKET_API_LOGIN_PATH TICKET_API_LOGIN_USER_FIELD TICKET_API_TOKEN_JQ
@@ -23,9 +22,11 @@ t2p_load_config() {
   [ -f "$T2P_GLOBAL_CONFIG" ] && source "$T2P_GLOBAL_CONFIG"
   # shellcheck disable=SC1091
   [ -n "$root" ] && [ -f "$root/.ticket2pr/config.env" ] && source "$root/.ticket2pr/config.env"
+  # shellcheck disable=SC2163  # v is "NAME=value": export it as is
   for v in ${env[@]+"${env[@]}"}; do export "$v"; done
   if [ -z "${BASE_BRANCH:-}" ] && [ -n "$root" ]; then
-    BASE_BRANCH="$(git -C "$root" symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null)"
+    # No origin/HEAD (no remote, renamed remote): must not abort callers running under set -e
+    BASE_BRANCH="$(git -C "$root" symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null || true)"
     BASE_BRANCH="${BASE_BRANCH#origin/}"
   fi
   BASE_BRANCH="${BASE_BRANCH:-main}"

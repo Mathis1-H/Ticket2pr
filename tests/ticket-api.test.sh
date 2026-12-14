@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2034  # out/rc are read inside check() through eval
 # Tests de ticket-api.sh sur une API simulée (aucune vraie donnée, aucun vrai compte).
 # AC1 lecture · AC2 échec lisible · AC3 création renvoie la clé · AC4 aucun secret en sortie
 set -uo pipefail
@@ -10,7 +11,8 @@ n=0; ko=0
 check() { n=$((n+1)); if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; ko=$((ko+1)); fi; }
 
 start() { rm -f "$tmp/port.$1"; python3 -I "$here/mock_api.py" "$tmp/port.$1" "$1" & pids+=($!); while [[ ! -s "$tmp/port.$1" ]]; do sleep 0.05; done
-          export TICKET_API_URL="http://127.0.0.1:$(cat "$tmp/port.$1")/api/" TICKET_API_PASSWORD="mdp-fictif"; }
+          local port; port="$(cat "$tmp/port.$1")"
+          export TICKET_API_URL="http://127.0.0.1:$port/api/" TICKET_API_PASSWORD="mdp-fictif"; }
 export TICKET_API_MAIL="dev@example.test" TICKET_API_PASSWORD="mdp-fictif"
 
 start ok
