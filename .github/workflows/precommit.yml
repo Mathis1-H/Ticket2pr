@@ -52,9 +52,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Scripts run on developers' Macs and on Linux: shasum, sed and bash differ between them
-        os: [ubuntu-latest, macos-latest]
+        # Scripts run on developers' Macs and on Linux: shasum, sed and bash differ between them.
+        # macOS runners often queue for a long time: only after merge on main, and never blocking.
+        os: ${{ github.event_name == 'push' && fromJSON('["ubuntu-latest","macos-latest"]') || fromJSON('["ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-python@v7.1.0

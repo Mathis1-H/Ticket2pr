@@ -17,5 +17,5 @@ brew install pre-commit && pre-commit install   # une fois : contrôles à chaqu
 pre-commit run --all-files                      # shellcheck, gitleaks, JSON/YAML, tests, pas de commit sur main
 claude plugin validate .
 ```
-CI (`.github/workflows/precommit.yml`, à chaque push sur `main` et chaque PR) : pre-commit, gitleaks sur tout l'historique, tests sur Ubuntu et macOS, `claude plugin validate`. Release (`release.yml`) : tag `vX.Y.Z` égal à `version` de `plugin.json` → tests → release GitHub.
+CI (`.github/workflows/precommit.yml`, à chaque push sur `main` et chaque PR) : pre-commit, gitleaks sur tout l'historique, tests sur Ubuntu (macOS en plus après fusion sur `main`, non bloquant), `claude plugin validate`. Release (`release.yml`) : tag `vX.Y.Z` égal à `version` de `plugin.json` → tests → release GitHub.
 Tester en local sans publier : `claude --plugin-dir .` depuis un autre repo.
