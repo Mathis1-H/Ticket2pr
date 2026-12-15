@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2034  # out/rc/sdir are read inside check() through eval
 # Tests of hooks/stop-checks.sh: the hook runs in every session of the machine, so it must stay silent
 # outside a git repo or outside the "implement" phase, and gate the implementer only.
 set -uo pipefail
@@ -39,6 +40,11 @@ echo 'TEST_CMD="true"' > "$repo/.ticket2pr/config.env"
 (cd "$repo" && "$state" reset-checks)
 run "$repo"
 check "checks verts : exit 0, compteur remis à zéro" '[[ $rc -eq 0 && ! -e "$sdir/.checks-attempts" ]]'
+
+out="$(cd "$repo" && TICKET_API_KEY_PREFIX='' "$here/bin/ticket2pr-ticket-api" prefix 2>&1)"; rc=$?
+check "repo sans origin/HEAD : les scripts sous set -e ne s'arrêtent pas" '[[ $rc -eq 0 && "$out" == "INN" ]]'
+out="$(cd "$repo" && "$here/bin/ticket2pr-config" 2>&1)"
+check "repo sans origin/HEAD : BASE_BRANCH retombe sur main" '[[ "$out" == *"BASE_BRANCH=\"main\""* ]]'
 
 (cd "$repo" && "$state" phase paused)
 echo 'TEST_CMD="false"' > "$repo/.ticket2pr/config.env"

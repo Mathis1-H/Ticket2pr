@@ -14,12 +14,24 @@ Fonctionne avec Claude Code en ligne de commande et dans l'app Desktop (sessions
 
 ## Installer
 
+Une commande installe Ticket2PR **et le setup IA de l'équipe** (idempotente, la relancer complète ce qui manque) :
+
 ```bash
-claude plugin marketplace add Mathis1-H/Ticket2pr
-claude plugin install ticket2pr@ticket2pr
+curl -fsSL https://raw.githubusercontent.com/Mathis1-H/Ticket2pr/main/install.sh -o /tmp/ticket2pr-install.sh
+less /tmp/ticket2pr-install.sh   # le lire avant de le lancer
+bash /tmp/ticket2pr-install.sh   # --minimal : sans les optionnels ; --yes : sans questions
 ```
 
-Puis, dans n'importe quel repo : `/ticket2pr:setup`. Il crée la config globale, vérifie l'accès à l'API de tickets, propose les interdictions de sécurité et, si vous le voulez, une config propre au repo.
+| Installé | Comment |
+|---|---|
+| caveman, ponytail, context7 | **dépendances** de `plugin.json` : installées avec Ticket2PR, qui ne se charge pas sans elles |
+| claude-mem, playwright, github, floorplan | optionnels, par le script (`--minimal` pour les ignorer) |
+| OpenSpec 2.2.0 | `npm i -g`, après accord |
+| Préférences de dev partagées | `standards/claude-global.md`, importé par une ligne dans `~/.claude/CLAUDE.md`, après accord |
+
+Sans le script : `claude plugin marketplace add JuliusBrussee/caveman`, `… DietrichGebert/ponytail`, `… Mathis1-H/Ticket2pr`, puis `claude plugin install ticket2pr@ticket2pr` (les catalogues des dépendances doivent être ajoutés avant).
+
+Ensuite : `/ticket2pr:help` explique tout et vérifie l'installation ; dans n'importe quel repo, `/ticket2pr:setup`. Il crée la config globale, vérifie l'accès à l'API de tickets, propose les interdictions de sécurité et, si vous le voulez, une config propre au repo.
 
 Identifiants de l'API : dans votre shell, **jamais dans un fichier de config ni dans la conversation** :
 
